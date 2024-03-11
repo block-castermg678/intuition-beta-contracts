@@ -130,7 +130,7 @@ contract EthMultiVault is
         tripleCost =
             tripleConfig.tripleCreationFee + // paid to protocol
             generalConfig.minShare *
-            2; // for purchasing ghost shares for the postive and counter triple vaults
+            2; // for purchasing ghost shares for the positive and counter triple vaults
     }
 
     /// @notice calculates fee on raw amount
@@ -1251,7 +1251,7 @@ contract EthMultiVault is
         // changes in vault's total shares
         uint256 totalSharesDelta = sharesForReceiver + sharesForZeroAddress;
 
-        if (sharesForReceiver <= 0 || totalAssetsDelta <= 0) {
+        if (sharesForReceiver < 0 || totalAssetsDelta < 0) {
             revert Errors.MultiVault_InsufficientDepositAmountToCoverFees();
         }
 
@@ -1496,9 +1496,15 @@ contract EthMultiVault is
     }
 
     /// @dev sets the atom share lock fee
-    /// @param atomShareLockFee_ new atom share lock fee
-    function setAtomShareLockFee(uint256 atomShareLockFee_) external onlyAdmin {
-        atomConfig.atomShareLockFee = atomShareLockFee_;
+    /// @param _atomShareLockFee new atom share lock fee
+    function setAtomShareLockFee(uint256 _atomShareLockFee) external onlyAdmin {
+        atomConfig.atomShareLockFee = _atomShareLockFee;
+    }
+
+    /// @dev sets the atom creation fee
+    /// @param _atomCreationFee new atom creation fee
+    function setAtomCreationFee(uint256 _atomCreationFee) external onlyAdmin {
+        atomConfig.atomCreationFee = _atomCreationFee;
     }
 
     /// @dev sets fee charged in wei when creating a triple to protocol vault
