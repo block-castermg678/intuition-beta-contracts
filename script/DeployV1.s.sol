@@ -141,13 +141,12 @@ contract DeployEthMultiVault is Script {
         // stop sending tx's
         vm.stopBroadcast();
 
-        console.log("EthMultiVault deployed and initialized successfully through proxy.");
-        console.log("AtomWallet address:", address(atomWallet));
-        console.log("AtomWalletBeacon address:", address(atomWalletBeacon));
-        console.log("EthMultiVault Logic address:", address(ethMultiVault));
-        console.log("EthMultiVault Proxy address:", address(ethMultiVaultProxy));
+        console.log("All contracts deployed successfully.");
+        console.log("AtomWallet implementation address:", address(atomWallet));
+        console.log("UpgradeableBeacon address:", address(atomWalletBeacon));
+        console.log("EthMultiVault implementation address:", address(ethMultiVault));
+        console.log("EthMultiVault proxy address:", address(ethMultiVaultProxy));
         console.log("ProxyAdmin address:", address(proxyAdmin));
-        console.log("EthMultiVault Proxy address:", address(ethMultiVaultProxy));
         console.log("TimelockController address:", address(timelock));
     }
 }
