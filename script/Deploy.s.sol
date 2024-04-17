@@ -6,6 +6,7 @@ import {EthMultiVault} from "src/EthMultiVault.sol";
 import {IEthMultiVault} from "src/interfaces/IEthMultiVault.sol";
 import {IPermit2} from "src/interfaces/IPermit2.sol";
 import {TimelockController} from "@openzeppelin/contracts/governance/TimelockController.sol";
+import {UpgradeableBeacon} from "@openzeppelin/contracts/proxy/beacon/UpgradeableBeacon.sol";
 import {Defender, ApprovalProcessResponse} from "openzeppelin-foundry-upgrades/Defender.sol";
 import {Upgrades, Options} from "openzeppelin-foundry-upgrades/Defender.sol";
 
@@ -21,9 +22,22 @@ contract DeployEthMultiVault is Script {
 
         // ======== OpenZeppelin Defender Approval Process ========
 
-        /// Get the approval process from OpenZeppelin Defender 
-        /// from the .env credentials
+        // Check if we have deploy and upgrade processes defined
+        ApprovalProcessResponse memory deployApprovalProcess = Defender.getDeployApprovalProcess();
         ApprovalProcessResponse memory upgradeApprovalProcess = Defender.getUpgradeApprovalProcess();
+
+        console.log("deploy approval:", deployApprovalProcess.via);
+        console.log("upgrade approval:", upgradeApprovalProcess.via);
+
+        if (deployApprovalProcess.via == address(0)) {
+            revert(
+                string.concat(
+                    "Deploy approval process with id ",
+                    deployApprovalProcess.approvalProcessId,
+                    " has no assigned address"
+                )
+            );
+        }
 
         if (upgradeApprovalProcess.via == address(0)) {
             revert(
@@ -36,7 +50,8 @@ contract DeployEthMultiVault is Script {
         }
 
         // Multisig addresses for key roles in the protocol
-        address admin = 0xEcAc3Da134C2e5f492B702546c8aaeD2793965BB;
+        // Should be defined in OpenZeppelin Defender
+        address admin = upgradeApprovalProcess.via;
         address protocolVault = admin;
         address atomWarden = admin;
 
@@ -51,7 +66,7 @@ contract DeployEthMultiVault is Script {
 
         // ======== Deploy TimelockController ========
 
-        uint256 minDelay = 5 minutes; // 2 days for prod
+        uint256 minDelay = 5 minutes;
         address[] memory proposers = new address[](1);
         address[] memory executors = new address[](1);
 
@@ -76,9 +91,9 @@ contract DeployEthMultiVault is Script {
         console.log("atomWalletBeacon:", address(atomWalletBeacon));
 
 
-        // ======== Deploy EthMultiVault ========
+        // // ======== Deploy EthMultiVault ========
 
-        // Example configurations for EthMultiVault initialization (NOT meant to be used in production)
+        // // Example configurations for EthMultiVault initialization (NOT meant to be used in production)
         IEthMultiVault.GeneralConfig memory generalConfig = IEthMultiVault
             .GeneralConfig({
                 admin: admin, // Admin address for the EthMultiVault contract
@@ -88,7 +103,7 @@ contract DeployEthMultiVault is Script {
                 minShare: 1e5, // Minimum share amount (e.g., for vault initialization)
                 atomUriMaxLength: 250, // Maximum length of the atom URI data that can be passed when creating atom vaults
                 decimalPrecision: 1e18, // decimal precision used for calculating share prices
-                minDelay: 5 minutes // 1 days for prod // minimum delay for timelocked transactions
+                minDelay: 5 minutes // minimum delay for timelocked transactions
             });
 
         IEthMultiVault.AtomConfig memory atomConfig = IEthMultiVault
@@ -125,7 +140,7 @@ contract DeployEthMultiVault is Script {
             opts
         );
 
-        console.log("ethMultiVaultProxy:", ethMultiVaultProxy);        
+        console.log("TransparentUpgradableProxy:", ethMultiVaultProxy);        
 
         vm.stopBroadcast();
     }
