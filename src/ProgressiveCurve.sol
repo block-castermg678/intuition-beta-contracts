@@ -44,8 +44,11 @@ import {UD60x18, ud60x18} from "@prb/math/UD60x18.sol";
  *             linear curve from point $s_1$ to $s_2$ gives us the total cost/return of minting/redeeming
  *             shares.
  * @dev     Inspired by the Solaxy.sol contract: https://github.com/M3tering/Solaxy/blob/main/src/Solaxy.sol
- *          and https://m3tering.whynotswitch.com/token-economics/mint-and-distribution
+ *          and https://m3tering.whynotswitch.com/token-economics/mint-and-distribution.  * The key difference
+ *          between the Solaxy contract and this one is that the economic state is handled by the EthMultiVault
+ *          instead of directly in the curve implementation. *  Otherwise the math is identical.
  */
+
 contract ProgressiveCurve is BaseCurve {
     /// @notice The slope of the curve, in basis points.  This is the rate at which the price of shares increases.
     /// @dev 0.0025e18 -> 25 basis points, 0.0001e18 = 1 basis point, etc etc
